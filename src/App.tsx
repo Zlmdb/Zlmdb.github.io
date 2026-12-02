@@ -18,6 +18,7 @@ export default function App() {
   });
   const [activePost, setActivePost] = useState<BlogPost | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [pureSpace, setPureSpace] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
@@ -46,11 +47,17 @@ export default function App() {
 
       <Navbar
         reducedMotion={reducedMotion}
+        pureSpace={pureSpace}
         onToggleMotion={() => setReducedMotion((prev) => !prev)}
+        onTogglePureSpace={() => setPureSpace((prev) => !prev)}
         onOpenCommandPalette={() => setCmdOpen(true)}
       />
 
-      <main className="relative z-10">
+      <main
+        className={`relative z-10 transition-all duration-500 ${
+          pureSpace ? 'pointer-events-none opacity-0 scale-[0.98]' : 'opacity-100 scale-100'
+        }`}
+      >
         <HeroSection />
         <TechMarquee />
         <BlogSection onSelectPost={setActivePost} />
@@ -58,7 +65,11 @@ export default function App() {
         <InteractiveTerminal />
       </main>
 
-      <footer className="relative z-10 border-t border-white/10 bg-black/40 py-10 text-center backdrop-blur-md">
+      <footer
+        className={`relative z-10 border-t border-white/10 bg-black/40 py-10 text-center backdrop-blur-md transition-opacity duration-500 ${
+          pureSpace ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+      >
         <div className="mx-auto max-w-6xl px-6">
           <p className="font-display text-sm font-medium text-slate-300">
             Crafted with <span className="text-cyan-400">Three.js</span> &amp;{' '}

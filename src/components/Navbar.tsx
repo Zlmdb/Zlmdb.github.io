@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Command, Pause, Play, Github } from 'lucide-react';
+import { Sparkles, Command, Pause, Play, Github, Eye, EyeOff } from 'lucide-react';
 import { PROFILE } from '../data/blogData';
 
 interface NavbarProps {
   reducedMotion: boolean;
+  pureSpace: boolean;
   onToggleMotion: () => void;
+  onTogglePureSpace: () => void;
   onOpenCommandPalette: () => void;
 }
 
@@ -16,7 +18,13 @@ const NAV_ITEMS = [
   { id: 'about', label: '终端 & 关于' },
 ];
 
-export function Navbar({ reducedMotion, onToggleMotion, onOpenCommandPalette }: NavbarProps) {
+export function Navbar({
+  reducedMotion,
+  pureSpace,
+  onToggleMotion,
+  onTogglePureSpace,
+  onOpenCommandPalette,
+}: NavbarProps) {
   const [activeId, setActiveId] = useState('hero');
   const [scrolled, setScrolled] = useState(false);
 
@@ -97,6 +105,29 @@ export function Navbar({ reducedMotion, onToggleMotion, onOpenCommandPalette }: 
             <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
               Ctrl K
             </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={onTogglePureSpace}
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${
+              pureSpace
+                ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200'
+                : 'border-white/10 bg-white/5 text-slate-300 hover:border-cyan-400/40 hover:bg-white/10 hover:text-white'
+            }`}
+            title={pureSpace ? '恢复博客内容' : '隐藏文字，全屏欣赏宇宙背景动画'}
+          >
+            {pureSpace ? (
+              <>
+                <Eye className="h-3.5 w-3.5 text-cyan-300" />
+                <span className="hidden sm:inline">恢复页面</span>
+              </>
+            ) : (
+              <>
+                <EyeOff className="h-3.5 w-3.5 text-amber-300" />
+                <span className="hidden sm:inline">纯净星空</span>
+              </>
+            )}
           </button>
 
           <button
