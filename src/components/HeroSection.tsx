@@ -72,7 +72,7 @@ export function HeroSection() {
     >
       <div className="grid items-center gap-12 lg:grid-cols-12">
         {/* Left: Intro & Animated Typography */}
-        <div className="space-y-7 lg:col-span-7">
+        <div className="space-y-7 rounded-3xl border border-white/[0.07] bg-[#040712]/65 p-6 shadow-2xl backdrop-blur-md sm:p-8 lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

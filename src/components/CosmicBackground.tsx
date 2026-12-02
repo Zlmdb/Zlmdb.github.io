@@ -91,32 +91,28 @@ const MILKY_WAY_FRAGMENT = `
     float y = (uv.y - 0.5) * 2.0;
     float x = (uv.x - 0.5) * 2.0;
 
-    // Slight galactic tilt & band falloff
-    float bandOffset = sin(x * 1.4) * 0.03;
+    // Slight galactic tilt & band falloff (moody, rich Milky Way like reference)
+    float bandOffset = sin(x * 1.35) * 0.035;
     float dy = abs(y - bandOffset);
-    float band = exp(-dy * dy * 28.0);
-    float coreGlow = exp(- (x * x * 1.6 + dy * dy * 38.0));
+    float band = exp(-dy * dy * 34.0);
+    float coreGlow = exp(-(x * x * 2.1 + dy * dy * 48.0));
 
-    float n1 = fbm(vec2(uv.x * 5.5 + uTime * 0.002, uv.y * 9.0));
-    float n2 = fbm(vec2(uv.x * 12.0 - 1.7, uv.y * 16.0 + 3.1));
-    float dustLane = smoothstep(0.32, 0.72, n2) * exp(-dy * dy * 85.0);
+    float n1 = fbm(vec2(uv.x * 4.8 + uTime * 0.0015, uv.y * 8.0));
+    float n2 = fbm(vec2(uv.x * 10.5 - 1.7, uv.y * 15.0 + 3.1));
+    float dustLane = smoothstep(0.28, 0.72, n2) * exp(-dy * dy * 95.0);
 
-    vec3 spaceBlack = vec3(0.012, 0.015, 0.035);
-    vec3 outerNebula = vec3(0.22, 0.27, 0.38);
-    vec3 warmCore = vec3(0.88, 0.71, 0.50);
-    vec3 brightCenter = vec3(1.0, 0.94, 0.82);
+    vec3 spaceBlack = vec3(0.008, 0.010, 0.022);
+    vec3 outerNebula = vec3(0.11, 0.13, 0.18);
+    vec3 warmCore = vec3(0.42, 0.31, 0.21);
+    vec3 brightCenter = vec3(0.68, 0.56, 0.42);
 
     vec3 col = spaceBlack;
-    col += outerNebula * band * (0.35 + 0.85 * n1);
-    col += warmCore * coreGlow * (0.45 + 0.75 * n1);
-    col += brightCenter * pow(coreGlow, 2.2) * n1 * 0.7;
+    col += outerNebula * band * (0.28 + 0.72 * n1);
+    col += warmCore * coreGlow * (0.32 + 0.68 * n1);
+    col += brightCenter * pow(coreGlow, 2.4) * n1 * 0.45;
 
     // Dark cosmic dust rift through the center of the Milky Way
-    col *= (1.0 - dustLane * 0.72);
-
-    // Subtle micro-star speckles inside the galactic band
-    float microStar = pow(hash(floor(uv * vec2(900.0, 500.0))), 26.0) * band * 2.4;
-    col += vec3(0.95, 0.96, 1.0) * microStar;
+    col *= (1.0 - dustLane * 0.82);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -137,7 +133,7 @@ const PARTICLE_VERTEX = `
     vColor = aColor;
     vAlpha = aAlpha;
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uPixelRatio * (190.0 / max(1.0, -mvPosition.z));
+    gl_PointSize = aSize * uPixelRatio * (135.0 / max(1.0, -mvPosition.z));
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -149,8 +145,8 @@ const PARTICLE_FRAGMENT = `
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
-    float core = exp(-d * 6.8);
-    float glow = exp(-d * 2.8) * 0.35;
+    float core = exp(-d * 9.5);
+    float glow = exp(-d * 4.0) * 0.22;
     float alpha = clamp(core + glow, 0.0, 1.0) * vAlpha;
     gl_FragColor = vec4(vColor, alpha);
   }
@@ -419,9 +415,13 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
     const starAlpha = new Float32Array(quality.starCount);
 
     for (let i = 0; i < quality.starCount; i++) {
+      // Concentrate 45% of pinpoint stars along the Milky Way band, 55% across deep space
+      const inBand = i < quality.starCount * 0.45;
       starPos[i * 3] = (Math.random() - 0.5) * 120;
-      starPos[i * 3 + 1] = (Math.random() - 0.5) * 70;
-      starPos[i * 3 + 2] = -38 + Math.random() * 28;
+      starPos[i * 3 + 1] = inBand
+        ? (Math.random() + Math.random() - 1) * 10
+        : (Math.random() - 0.5) * 70;
+      starPos[i * 3 + 2] = -38 + Math.random() * 26;
 
       const tint = Math.random();
       const c =
@@ -434,8 +434,8 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
       starCol[i * 3 + 1] = c.g;
       starCol[i * 3 + 2] = c.b;
 
-      starSize[i] = 0.6 + Math.random() * 1.9;
-      starAlpha[i] = 0.25 + Math.random() * 0.7;
+      starSize[i] = inBand ? 0.22 + Math.random() * 0.48 : 0.28 + Math.random() * 0.72;
+      starAlpha[i] = 0.25 + Math.random() * 0.6;
     }
 
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
@@ -505,8 +505,8 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
       colors[i * 3 + 1] = 0.96;
       colors[i * 3 + 2] = 0.88;
 
-      sizes[i] = 1.0 + Math.random() * 1.6;
-      alphas[i] = 0.85;
+      sizes[i] = 0.36 + Math.random() * 0.55;
+      alphas[i] = 0.55;
     }
 
     pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -619,19 +619,19 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
               positions[i3 + 2] = rz;
 
               // Warm golden-amber tail
-              colors[i3] = 0.96;
-              colors[i3 + 1] = 0.72 - tail * 0.25;
-              colors[i3 + 2] = 0.32;
-              alphas[i] = Math.max(0.08, 0.75 * (1 - tail * 0.75));
+              colors[i3] = 0.88;
+              colors[i3 + 1] = 0.66 - tail * 0.25;
+              colors[i3 + 2] = 0.30;
+              alphas[i] = Math.max(0.05, 0.42 * (1 - tail * 0.78));
             } else {
               positions[i3] = cx + rx;
               positions[i3 + 1] = cy + oy;
               positions[i3 + 2] = rz;
 
-              colors[i3] = 1.0;
-              colors[i3 + 1] = 0.97;
+              colors[i3] = 0.96;
+              colors[i3 + 1] = 0.95;
               colors[i3 + 2] = 0.92;
-              alphas[i] = 0.92;
+              alphas[i] = 0.38;
             }
           }
         } else if (cycleTime < TRAVEL_DUR + EXPLODE_DUR) {
@@ -672,10 +672,10 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
             positions[i3 + 2] += (lz - positions[i3 + 2]) * lerpSpeed;
 
             // Crisp silver-white logo particles
-            colors[i3] += (0.94 - colors[i3]) * 0.1;
-            colors[i3 + 1] += (0.96 - colors[i3 + 1]) * 0.1;
-            colors[i3 + 2] += (1.0 - colors[i3 + 2]) * 0.1;
-            alphas[i] += (0.88 - alphas[i]) * 0.1;
+            colors[i3] += (0.88 - colors[i3]) * 0.1;
+            colors[i3 + 1] += (0.90 - colors[i3 + 1]) * 0.1;
+            colors[i3 + 2] += (0.95 - colors[i3 + 2]) * 0.1;
+            alphas[i] += (0.58 - alphas[i]) * 0.1;
           }
         } else {
           // Phase 4: Implode back into Sphere
