@@ -727,7 +727,7 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
   }, []);
 
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden bg-[#020308]" aria-hidden="true">
+    <div className="fixed inset-0 z-0 overflow-hidden bg-[#020308] pointer-events-none" aria-hidden="true">
       <div ref={containerRef} className="absolute inset-0" />
     </div>
   );
