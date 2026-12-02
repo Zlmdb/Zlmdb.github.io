@@ -24,7 +24,7 @@ export function BlogSection({ onSelectPost }: BlogSectionProps) {
   };
 
   return (
-    <section id="blog" className="mx-auto max-w-6xl px-6 py-20">
+    <section id="blog" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
       <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
           <span className="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-cyan-400 uppercase">

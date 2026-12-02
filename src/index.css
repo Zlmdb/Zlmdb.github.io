@@ -12,6 +12,7 @@
     background-color: #03040a;
     color: #e2e8f0;
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   ::-webkit-scrollbar {

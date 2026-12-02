@@ -47,7 +47,7 @@ export function ArticleModal({ post, onClose }: ArticleModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-4"
           onClick={onClose}
         >
           <motion.div
@@ -56,7 +56,7 @@ export function ArticleModal({ post, onClose }: ArticleModalProps) {
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel relative flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/15"
+            className="glass-panel relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/15"
           >
             {/* Reading Progress Bar */}
             <div className="h-1 w-full bg-white/5">

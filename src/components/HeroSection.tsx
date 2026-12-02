@@ -68,11 +68,11 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-6 pt-28 pb-16"
+      className="relative mx-auto flex min-h-[100dvh] max-w-6xl flex-col justify-center px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16"
     >
-      <div className="grid items-center gap-12 lg:grid-cols-12">
+      <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-12">
         {/* Left: Intro & Animated Typography */}
-        <div className="space-y-7 rounded-3xl border border-white/[0.07] bg-[#040712]/65 p-6 shadow-2xl backdrop-blur-md sm:p-8 lg:col-span-7">
+        <div className="min-w-0 space-y-6 rounded-3xl border border-white/[0.07] bg-[#040712]/65 p-5 shadow-2xl backdrop-blur-md sm:space-y-7 sm:p-8 lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -144,7 +144,7 @@ export function HeroSection() {
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.75, delay: 0.2 }}
-          className="lg:col-span-5"
+          className="min-w-0 lg:col-span-5"
           style={{ perspective: 1100 }}
         >
           <div
@@ -155,7 +155,7 @@ export function HeroSection() {
               transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
               transition: 'transform 160ms ease-out',
             }}
-            className="animate-float-slow glass-panel relative rounded-3xl p-6 sm:p-8"
+            className="animate-float-slow glass-panel relative rounded-3xl p-5 sm:p-8"
           >
             {/* Specular sheen following cursor */}
             <div

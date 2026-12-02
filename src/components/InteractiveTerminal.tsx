@@ -87,8 +87,8 @@ export function InteractiveTerminal() {
   };
 
   return (
-    <section id="about" className="mx-auto max-w-6xl px-6 py-20">
-      <div className="grid gap-10 lg:grid-cols-12">
+    <section id="about" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      <div className="grid gap-8 sm:gap-10 lg:grid-cols-12">
         {/* Left: Timeline */}
         <div className="space-y-6 lg:col-span-5">
           <div>
@@ -130,7 +130,7 @@ export function InteractiveTerminal() {
           transition={{ duration: 0.5 }}
           className="glass-panel flex flex-col overflow-hidden rounded-3xl border border-white/15 lg:col-span-7"
         >
-          <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-5 sm:py-3.5">
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-full bg-rose-500/80" />
               <span className="h-3 w-3 rounded-full bg-amber-400/80" />
@@ -138,7 +138,7 @@ export function InteractiveTerminal() {
             </div>
             <div className="flex items-center gap-2 font-mono text-xs text-slate-400">
               <TerminalIcon className="h-3.5 w-3.5 text-cyan-400" />
-              <span>zlmdb@cosmic-shell:~</span>
+              <span className="truncate">zlmdb@cosmic-shell:~</span>
             </div>
             <div className="flex gap-1.5">
               {['help', 'skills', 'matrix'].map((quick) => (
@@ -156,7 +156,7 @@ export function InteractiveTerminal() {
 
           <div
             ref={bodyRef}
-            className="h-72 overflow-y-auto bg-black/50 p-5 font-mono text-xs leading-relaxed text-slate-200"
+            className="h-64 overflow-y-auto bg-black/50 p-4 font-mono text-xs leading-relaxed text-slate-200 sm:h-72 sm:p-5"
           >
             {history.map((entry, idx) => (
               <div key={idx} className="mb-3 space-y-1">
@@ -166,7 +166,7 @@ export function InteractiveTerminal() {
                   <span className="text-white">{entry.cmd}</span>
                 </div>
                 {entry.output.map((line, lIdx) => (
-                  <p key={lIdx} className="pl-5 text-slate-300/90 whitespace-pre-wrap">
+                  <p key={lIdx} className="pl-5 text-slate-300/90 whitespace-pre-wrap break-words">
                     {line}
                   </p>
                 ))}
@@ -176,7 +176,7 @@ export function InteractiveTerminal() {
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-white/10 bg-black/65 px-5 py-3 font-mono text-xs"
+            className="flex items-center gap-2 border-t border-white/10 bg-black/65 px-4 py-3 font-mono text-base sm:px-5 sm:text-xs"
           >
             <span className="text-emerald-400">➜</span>
             <span className="text-cyan-300">~</span>
@@ -184,8 +184,8 @@ export function InteractiveTerminal() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="输入命令 (例如: help, skills, posts, matrix)..."
-              className="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none"
+              placeholder="输入命令 (help, skills, matrix)..."
+              className="w-full bg-transparent text-base text-white placeholder-slate-500 focus:outline-none sm:text-xs"
             />
           </form>
         </motion.div>

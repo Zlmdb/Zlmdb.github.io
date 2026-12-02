@@ -385,13 +385,14 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      52,
-      (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
-      0.1,
-      300
-    );
-    camera.position.set(0, 0, 38);
+    const initialAspect =
+      (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight);
+    const getResponsiveCameraZ = (aspect: number) =>
+      aspect < 1 ? Math.min(72, 38 / Math.max(0.5, aspect)) : 38;
+
+    const camera = new THREE.PerspectiveCamera(52, initialAspect, 0.1, 300);
+    let baseCameraZ = getResponsiveCameraZ(initialAspect);
+    camera.position.set(0, 0, baseCameraZ);
 
     // 1. Milky Way Backdrop Plane
     const milkyGeo = new THREE.PlaneGeometry(160, 90);
@@ -549,7 +550,10 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      const aspect = w / Math.max(1, h);
+      baseCameraZ = getResponsiveCameraZ(aspect);
+      camera.aspect = aspect;
+      camera.position.z = baseCameraZ;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };

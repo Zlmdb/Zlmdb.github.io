@@ -62,7 +62,7 @@ export function CommandPalette({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="搜索文章或执行快捷导航..."
-                className="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+                className="w-full bg-transparent text-base text-white placeholder-slate-500 focus:outline-none sm:text-sm"
               />
               <kbd className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] text-slate-400">
                 ESC
