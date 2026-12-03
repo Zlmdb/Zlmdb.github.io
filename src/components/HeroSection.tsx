@@ -44,7 +44,11 @@ function useCyberScramble(phrases: string[], intervalMs = 3400) {
   return display;
 }
 
-export function HeroSection() {
+interface HeroSectionProps {
+  reducedMotion?: boolean;
+}
+
+export function HeroSection({ reducedMotion = false }: HeroSectionProps) {
   const scrambledRole = useCyberScramble(PROFILE.roles);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
@@ -155,8 +159,33 @@ export function HeroSection() {
               transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
               transition: 'transform 160ms ease-out',
             }}
-            className="animate-float-slow glass-panel relative rounded-3xl p-5 sm:p-8"
+            className={`glass-panel relative overflow-hidden rounded-3xl p-5 sm:p-8 ${
+              reducedMotion ? '' : 'animate-float-slow'
+            }`}
           >
+            {/* Ambient Quantum Orbital Rings (top-right subtle celestial backdrop) */}
+            <div
+              className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 opacity-45 sm:h-56 sm:w-56"
+              aria-hidden="true"
+            >
+              <div
+                className={`absolute inset-0 rounded-full border border-cyan-400/25 ${
+                  reducedMotion ? 'motion-paused' : 'animate-orbit-slow'
+                }`}
+                style={{ transform: 'rotateX(64deg) rotateY(22deg)' }}
+              >
+                <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_10px_#22d3ee]" />
+              </div>
+              <div
+                className={`absolute inset-3 rounded-full border border-purple-400/25 ${
+                  reducedMotion ? 'motion-paused' : 'animate-orbit-reverse'
+                }`}
+                style={{ transform: 'rotateX(68deg) rotateY(-34deg)' }}
+              >
+                <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-purple-400 shadow-[0_0_10px_#a855f7]" />
+              </div>
+            </div>
+
             {/* Specular sheen following cursor */}
             <div
               className="pointer-events-none absolute inset-0 rounded-3xl opacity-70 transition-opacity duration-300"
@@ -168,9 +197,28 @@ export function HeroSection() {
             <div className="relative z-10 space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3.5">
-                  <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-500 p-[2px] shadow-[0_0_25px_rgba(129,140,248,0.45)]">
-                    <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#060914] font-display text-xl font-bold text-white">
-                      Z
+                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+                    {/* Bohr / Quantum Orbital Rings around Avatar */}
+                    <span
+                      className={`pointer-events-none absolute -inset-2 rounded-full border border-cyan-400/40 ${
+                        reducedMotion ? 'motion-paused' : 'animate-orbit-slow'
+                      }`}
+                      style={{ transform: 'rotateX(65deg) rotateZ(20deg)' }}
+                    >
+                      <span className="absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee]" />
+                    </span>
+                    <span
+                      className={`pointer-events-none absolute -inset-2 rounded-full border border-indigo-400/35 ${
+                        reducedMotion ? 'motion-paused' : 'animate-orbit-reverse'
+                      }`}
+                      style={{ transform: 'rotateX(65deg) rotateZ(-45deg)' }}
+                    >
+                      <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-indigo-300 shadow-[0_0_8px_#818cf8]" />
+                    </span>
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-500 p-[2px] shadow-[0_0_25px_rgba(129,140,248,0.45)]">
+                      <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#060914] font-display text-xl font-bold text-white">
+                        Z
+                      </div>
                     </div>
                   </div>
                   <div>
@@ -203,6 +251,9 @@ export function HeroSection() {
                 </p>
                 <p className="pl-4">
                   curiosity: <span className="text-cyan-300">Infinity</span>,
+                </p>
+                <p className="pl-4">
+                  quantumState: <span className="text-indigo-300">&apos;|0⟩ + |1⟩&apos;</span>,
                 </p>
                 <p>{'};'}</p>
               </div>

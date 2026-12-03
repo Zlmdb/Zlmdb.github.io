@@ -38,12 +38,15 @@ export function InteractiveTerminal() {
       case 'help':
         output = [
           '可用命令列表:',
-          '  whoami   - 查看博主简介',
-          '  skills   - 查看核心技术栈',
-          '  posts    - 列出最新博客文章',
-          '  contact  - 获取联系方式',
-          '  matrix   - 解锁隐藏宇宙彩蛋',
-          '  clear    - 清空终端记录',
+          '  whoami    - 查看博主简介',
+          '  skills    - 查看核心技术栈',
+          '  posts     - 列出最新博客文章',
+          '  contact   - 获取联系方式',
+          '  orbit     - 天体轨道遥测图',
+          '  quantum   - 量子态随机坍缩观测',
+          '  supernova - 触发超新星脉冲记录',
+          '  matrix    - 解锁隐藏宇宙彩蛋',
+          '  clear     - 清空终端记录',
         ];
         break;
       case 'whoami':
@@ -66,6 +69,30 @@ export function InteractiveTerminal() {
         output = [
           '01011010 01101100 01101101 01100100 01100010',
           '✨ Wake up, Neo... The Cosmic Starfield has you.',
+        ];
+        break;
+      case 'orbit':
+        output = [
+          '      .  *    .   ✦',
+          '   .   (  ☀️  )   .   Keplerian Telemetry',
+          '      `  *  \'   e = 0.0167 | v = 29.78 km/s',
+          '  🚀 Voyager-Z1: Stable Heliocentric Orbit',
+        ];
+        break;
+      case 'quantum': {
+        const collapsed = Math.random() > 0.5 ? '|0⟩ (Spin ↑)' : '|1⟩ (Spin ↓)';
+        output = [
+          'Initializing superposition: |ψ⟩ = (|0⟩ + |1⟩) / √2',
+          `Observer measurement complete -> Collapsed to ${collapsed}`,
+        ];
+        break;
+      }
+      case 'supernova':
+        output = [
+          '        \\   |   /',
+          '      --  💥  --   Type Ia Supernova Detected!',
+          '        /   |   \\',
+          'Shockwave expanding at 12,400 km/s · Luminosity: 5×10⁹ L☉',
         ];
         break;
       default:
@@ -111,7 +138,9 @@ export function InteractiveTerminal() {
                 transition={{ duration: 0.45, delay: idx * 0.1 }}
                 className="relative"
               >
-                <span className="absolute -left-[31px] top-1.5 flex h-3 w-3 items-center justify-center rounded-full bg-indigo-400 shadow-[0_0_12px_#818cf8]" />
+                <span className="absolute -left-[31px] top-1.5 flex h-3 w-3 items-center justify-center rounded-full bg-indigo-400 shadow-[0_0_12px_#818cf8]">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400/60 opacity-75" />
+                </span>
                 <span className="font-mono text-xs font-semibold text-cyan-300">{item.year}</span>
                 <h3 className="mt-1 font-display text-base font-semibold text-white">
                   {item.title}
@@ -141,7 +170,7 @@ export function InteractiveTerminal() {
               <span className="truncate">zlmdb@cosmic-shell:~</span>
             </div>
             <div className="flex gap-1.5">
-              {['help', 'skills', 'matrix'].map((quick) => (
+              {['help', 'orbit', 'quantum', 'matrix'].map((quick) => (
                 <button
                   key={quick}
                   type="button"

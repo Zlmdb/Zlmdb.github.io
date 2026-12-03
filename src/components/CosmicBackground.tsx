@@ -8,6 +8,7 @@ interface CosmicBackgroundProps {
 interface QualityPreset {
   particleCount: number;
   starCount: number;
+  meteorCount: number;
   maxDpr: number;
   antialias: boolean;
   iconCanvasSize: number;
@@ -17,6 +18,7 @@ const QUALITY_PRESETS: Record<'high' | 'medium' | 'low', QualityPreset> = {
   high: {
     particleCount: 4800,
     starCount: 2400,
+    meteorCount: 3,
     maxDpr: 2,
     antialias: true,
     iconCanvasSize: 512,
@@ -24,6 +26,7 @@ const QUALITY_PRESETS: Record<'high' | 'medium' | 'low', QualityPreset> = {
   medium: {
     particleCount: 3000,
     starCount: 1400,
+    meteorCount: 2,
     maxDpr: 1.5,
     antialias: false,
     iconCanvasSize: 384,
@@ -31,6 +34,7 @@ const QUALITY_PRESETS: Record<'high' | 'medium' | 'low', QualityPreset> = {
   low: {
     particleCount: 1600,
     starCount: 800,
+    meteorCount: 1,
     maxDpr: 1.25,
     antialias: false,
     iconCanvasSize: 256,
@@ -113,6 +117,15 @@ const MILKY_WAY_FRAGMENT = `
 
     // Dark cosmic dust rift through the center of the Milky Way
     col *= (1.0 - dustLane * 0.82);
+
+    // Subtle atmospheric aurora & quantum nebula veil
+    float auroraWave = sin(uv.x * 6.5 + uTime * 0.14 + n1 * 2.4) * 0.12;
+    float auroraMask = exp(-pow((y - 0.24 - auroraWave) * 3.4, 2.0));
+    float auroraCurtain = fbm(vec2(uv.x * 3.5 - uTime * 0.035, uv.y * 5.0 + uTime * 0.02));
+    vec3 auroraCyan = vec3(0.06, 0.42, 0.56);
+    vec3 auroraViolet = vec3(0.24, 0.16, 0.52);
+    vec3 auroraCol = mix(auroraCyan, auroraViolet, smoothstep(0.35, 0.72, uv.x + auroraCurtain * 0.25));
+    col += auroraCol * auroraMask * smoothstep(0.32, 0.78, auroraCurtain) * 0.34;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -527,6 +540,65 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
     const morphPoints = new THREE.Points(pGeo, pMat);
     scene.add(morphPoints);
 
+    // 5. Shooting Stars / Meteors System (adaptive to viewport aspect)
+    const meteorCount = quality.meteorCount;
+    const meteorGeo = new THREE.BufferGeometry();
+    const meteorPositions = new Float32Array(meteorCount * 2 * 3);
+    const meteorColors = new Float32Array(meteorCount * 2 * 3);
+    meteorGeo.setAttribute('position', new THREE.BufferAttribute(meteorPositions, 3));
+    meteorGeo.setAttribute('color', new THREE.BufferAttribute(meteorColors, 3));
+
+    const meteorMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const meteorLines = new THREE.LineSegments(meteorGeo, meteorMat);
+    scene.add(meteorLines);
+
+    interface MeteorState {
+      x: number;
+      y: number;
+      z: number;
+      vx: number;
+      vy: number;
+      life: number;
+      maxLife: number;
+      cooldown: number;
+      length: number;
+    }
+
+    const meteors: MeteorState[] = Array.from({ length: meteorCount }, (_, idx) => ({
+      x: 0,
+      y: 0,
+      z: -16,
+      vx: -18,
+      vy: -10,
+      life: 0,
+      maxLife: 1.1,
+      cooldown: 1.2 + idx * 2.4 + Math.random() * 2.0,
+      length: 0.22,
+    }));
+
+    const spawnMeteor = (m: MeteorState, aspect: number) => {
+      const halfH = Math.tan(THREE.MathUtils.degToRad(52 * 0.5)) * (baseCameraZ + 16);
+      const halfW = halfH * Math.max(0.55, aspect);
+      const fromLeft = Math.random() > 0.6;
+      m.x = fromLeft ? -halfW * (0.2 + Math.random() * 0.7) : halfW * (0.1 + Math.random() * 0.9);
+      m.y = halfH * (0.35 + Math.random() * 0.55);
+      m.z = -18 + Math.random() * 6;
+      const speed = 22 + Math.random() * 14;
+      const angle = fromLeft ? -0.45 - Math.random() * 0.35 : -Math.PI + 0.45 + Math.random() * 0.35;
+      m.vx = Math.cos(angle) * speed;
+      m.vy = Math.sin(angle) * speed;
+      m.life = 0;
+      m.maxLife = 0.75 + Math.random() * 0.55;
+      m.length = 0.16 + Math.random() * 0.14;
+      m.cooldown = 0;
+    };
+
     // Cycle State Machine matching c2.mp4
     // travel (5.0s) -> explode (0.9s) -> morph (3.4s) -> gather (1.1s)
     const TRAVEL_DUR = 5.0;
@@ -703,6 +775,59 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
         posAttr.needsUpdate = true;
         colAttr.needsUpdate = true;
         alphaAttr.needsUpdate = true;
+
+        // Update Shooting Stars / Meteors
+        const mPosAttr = meteorGeo.attributes.position as THREE.BufferAttribute;
+        const mColAttr = meteorGeo.attributes.color as THREE.BufferAttribute;
+        for (let i = 0; i < meteorCount; i++) {
+          const m = meteors[i];
+          const base = i * 6;
+          if (m.cooldown > 0) {
+            m.cooldown -= delta;
+            for (let k = 0; k < 6; k++) {
+              meteorPositions[base + k] = 0;
+              meteorColors[base + k] = 0;
+            }
+            if (m.cooldown <= 0) {
+              spawnMeteor(m, camera.aspect);
+            }
+            continue;
+          }
+
+          m.life += delta;
+          if (m.life >= m.maxLife) {
+            m.cooldown = 2.2 + Math.random() * 4.5;
+            for (let k = 0; k < 6; k++) {
+              meteorPositions[base + k] = 0;
+              meteorColors[base + k] = 0;
+            }
+            continue;
+          }
+
+          m.x += m.vx * delta;
+          m.y += m.vy * delta;
+          const progress = m.life / m.maxLife;
+          const fade = Math.sin(progress * Math.PI);
+
+          // Head
+          meteorPositions[base] = m.x;
+          meteorPositions[base + 1] = m.y;
+          meteorPositions[base + 2] = m.z;
+          // Tail
+          meteorPositions[base + 3] = m.x - m.vx * m.length;
+          meteorPositions[base + 4] = m.y - m.vy * m.length;
+          meteorPositions[base + 5] = m.z;
+
+          // Bright cyan-white head -> dim indigo tail
+          meteorColors[base] = 0.78 * fade;
+          meteorColors[base + 1] = 0.95 * fade;
+          meteorColors[base + 2] = 1.0 * fade;
+          meteorColors[base + 3] = 0.08 * fade;
+          meteorColors[base + 4] = 0.15 * fade;
+          meteorColors[base + 5] = 0.35 * fade;
+        }
+        mPosAttr.needsUpdate = true;
+        mColAttr.needsUpdate = true;
       }
 
       renderer.render(scene, camera);
@@ -722,6 +847,8 @@ export function CosmicBackground({ reducedMotion }: CosmicBackgroundProps) {
       starMat.dispose();
       pGeo.dispose();
       pMat.dispose();
+      meteorGeo.dispose();
+      meteorMat.dispose();
       renderer.dispose();
 
       if (canvas.parentNode === container) {

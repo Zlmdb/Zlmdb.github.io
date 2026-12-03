@@ -4,8 +4,10 @@ import { CosmicBackground } from './components/CosmicBackground';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { TechMarquee } from './components/TechMarquee';
+import { CosmicDivider } from './components/CosmicDivider';
 import { BlogSection } from './components/BlogSection';
 import { ProjectsBento } from './components/ProjectsBento';
+import { CosmicLabSection } from './components/CosmicLabSection';
 import { InteractiveTerminal } from './components/InteractiveTerminal';
 import { ArticleModal } from './components/ArticleModal';
 import { CommandPalette } from './components/CommandPalette';
@@ -58,10 +60,13 @@ export default function App() {
           pureSpace ? 'pointer-events-none opacity-0 scale-[0.98]' : 'opacity-100 scale-100'
         }`}
       >
-        <HeroSection />
+        <HeroSection reducedMotion={reducedMotion} />
         <TechMarquee />
+        <CosmicDivider reducedMotion={reducedMotion} label="Quantum Interference" />
         <BlogSection onSelectPost={setActivePost} />
         <ProjectsBento />
+        <CosmicDivider reducedMotion={reducedMotion} label="Celestial Mechanics" />
+        <CosmicLabSection reducedMotion={reducedMotion} />
         <InteractiveTerminal />
       </main>
 

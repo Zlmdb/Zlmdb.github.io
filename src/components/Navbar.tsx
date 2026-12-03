@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { id: 'hero', label: '首页' },
   { id: 'blog', label: '文章' },
   { id: 'projects', label: '项目' },
+  { id: 'lab', label: '实验室' },
   { id: 'about', label: '终端 & 关于' },
 ];
 
