@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { CosmicBackground } from './components/CosmicBackground';
+import { CosmicIntroOverlay } from './components/CosmicIntroOverlay';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { TechMarquee } from './components/TechMarquee';
@@ -38,6 +39,9 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden text-slate-100">
+      {/* First-Load Grand Dual-Comet Intro Overlay */}
+      <CosmicIntroOverlay reducedMotion={reducedMotion} />
+
       {/* Top Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
